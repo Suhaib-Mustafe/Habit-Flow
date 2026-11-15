@@ -10,7 +10,7 @@ const palette = ['#10b981', '#6366f1', '#f59e0b', '#f97316', '#ec4899', '#0ea5e9
 const initialForm = {
   name: '', description: '', category_id: '', icon: 'sparkles', color: '#10b981',
   start_date: todayString(), target_minutes: '', reminder_time: '', schedule_type: 'daily',
-  weekdays: [0, 1, 2, 3, 4, 5, 6],
+  weekdays: [0, 1, 2, 3, 4, 5, 6], duration_choice: 'forever', custom_duration_days: '',
 };
 
 export default function HabitModal({ habit, categories, categoriesLoading, categoriesError, onRetryCategories, onClose, onSave }) {
@@ -47,13 +47,22 @@ export default function HabitModal({ habit, categories, categoriesLoading, categ
     setSaving(true);
     setError('');
     try {
-      await onSave({
-        ...form,
+      const { duration_choice, custom_duration_days, ...habitFields } = form;
+      const payload = {
+        ...habitFields,
         category_id: form.category_id || null,
         target_minutes: form.target_minutes ? Number(form.target_minutes) : null,
         reminder_time: form.reminder_time || null,
         schedule_type: form.schedule_type,
-      });
+      };
+      if (!habit) {
+        payload.duration_days = duration_choice === 'forever'
+          ? null
+          : duration_choice === 'custom'
+            ? Number(custom_duration_days)
+            : Number(duration_choice);
+      }
+      await onSave(payload);
     } catch (failure) {
       setError(failure.message || 'Could not save this habit.');
     } finally {
@@ -75,6 +84,24 @@ export default function HabitModal({ habit, categories, categoriesLoading, categ
           <label><span className="label">Start date</span><input className="field" type="date" required value={form.start_date} onChange={(event) => set('start_date', event.target.value)} /></label>
           <label><span className="label">Daily target <span className="font-normal text-muted">(minutes)</span></span><input className="field" type="number" min="1" value={form.target_minutes} onChange={(event) => set('target_minutes', event.target.value)} placeholder="Optional" /></label>
           <label><span className="label">Reminder time</span><input className="field" type="time" value={form.reminder_time || ''} onChange={(event) => set('reminder_time', event.target.value)} /></label>
+          {!habit && <fieldset className="sm:col-span-2"><legend className="label">Habit duration</legend>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: '7 days', value: '7' },
+                { label: '30 days', value: '30' },
+                { label: 'Forever', value: 'forever' },
+                { label: 'Custom', value: 'custom' },
+              ].map((option) => <button
+                key={option.value}
+                type="button"
+                aria-pressed={form.duration_choice === option.value}
+                className={`rounded-lg px-3 py-2 text-xs font-medium ${form.duration_choice === option.value ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-[#f3f6f3] text-muted dark:bg-[#202c24]'}`}
+                onClick={() => set('duration_choice', option.value)}
+              >{option.label}</button>)}
+            </div>
+            {form.duration_choice === 'custom' && <label className="mt-3 block max-w-[220px]"><span className="label">Number of days</span><input className="field" type="number" min="1" step="1" required value={form.custom_duration_days} onChange={(event) => set('custom_duration_days', event.target.value)} placeholder="e.g. 14" /></label>}
+            <p className="mt-2 text-xs text-muted">Duration counts calendar days, including the start date.</p>
+          </fieldset>}
           <div className="sm:col-span-2"><span className="label">Color</span><div className="flex flex-wrap gap-2.5">{palette.map((color) => <button key={color} type="button" onClick={() => set('color', color)} className={`h-7 w-7 rounded-full ring-offset-2 transition dark:ring-offset-[#19231d] ${form.color === color ? 'ring-2 ring-ink dark:ring-white' : ''}`} style={{ backgroundColor: color }} aria-label={`Choose ${color}`} />)}</div></div>
           <fieldset className="sm:col-span-2"><legend className="label">Schedule</legend>
             <div className="flex flex-wrap gap-2">

@@ -34,7 +34,7 @@ test('same-day schedule edits update the existing row without violating its uniq
   const client = {
     async query(sql, values) {
       statements.push({ sql, values });
-      if (sql.startsWith('SELECT id')) return { rows: [{ id: 'existing', effective_from: '2026-11-14' }] };
+      if (sql.startsWith('SELECT id')) return { rows: [{ id: 'existing', effective_from: '2026-11-14', effective_to: null }] };
       return { rows: [] };
     },
   };
@@ -49,7 +49,7 @@ test('schedule changes close the prior version yesterday and insert a new versio
   const client = {
     async query(sql, values) {
       statements.push({ sql, values });
-      if (sql.startsWith('SELECT id')) return { rows: [{ id: 'existing', effective_from: '2026-11-01' }] };
+      if (sql.startsWith('SELECT id')) return { rows: [{ id: 'existing', effective_from: '2026-11-01', effective_to: null }] };
       return { rows: [] };
     },
   };
@@ -57,5 +57,35 @@ test('schedule changes close the prior version yesterday and insert a new versio
   assert.equal(statements.length, 3);
   assert.equal(statements[1].values[0], '2026-11-13');
   assert.match(statements[2].sql, /^INSERT INTO habit_schedules/);
-  assert.deepEqual(statements[2].values, ['habit-id', 'custom', [1, 3], '2026-11-14']);
+  assert.deepEqual(statements[2].values, ['habit-id', 'custom', [1, 3], '2026-11-14', null]);
+});
+
+test('schedule changes preserve a finite habit end date', async () => {
+  const statements = [];
+  const client = {
+    async query(sql, values) {
+      statements.push({ sql, values });
+      if (sql.startsWith('SELECT id')) {
+        return { rows: [{ id: 'existing', effective_from: '2026-11-01', effective_to: '2026-11-30' }] };
+      }
+      return { rows: [] };
+    },
+  };
+  await applySchedule(client, 'habit-id', { schedule_type: 'custom', weekdays: [1, 3] }, '2026-11-14');
+  assert.deepEqual(statements[2].values, ['habit-id', 'custom', [1, 3], '2026-11-14', '2026-11-30']);
+});
+
+test('expired habits cannot be extended by editing their schedule', async () => {
+  const client = {
+    async query(sql) {
+      if (sql.startsWith('SELECT id')) {
+        return { rows: [{ id: 'existing', effective_from: '2026-11-01', effective_to: '2026-11-07' }] };
+      }
+      return { rows: [] };
+    },
+  };
+  await assert.rejects(
+    applySchedule(client, 'habit-id', { schedule_type: 'custom', weekdays: [1] }, '2026-11-14'),
+    { status: 409, code: 'DURATION_ENDED' },
+  );
 });

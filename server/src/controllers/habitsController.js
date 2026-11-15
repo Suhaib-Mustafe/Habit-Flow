@@ -1,6 +1,7 @@
 import { pool } from '../db/pool.js';
 import { getTodayInTimezone, isValidDate } from '../utils/date.js';
 import { applySchedule, validateSchedule } from '../services/scheduleService.js';
+import { getHabitEndDate } from '../services/habitDurationService.js';
 import { getUserSettings } from '../services/settingsService.js';
 import { createError } from '../middleware/errors.js';
 
@@ -56,14 +57,16 @@ export async function listHabits(req, res, next) {
     const direction = req.query.order === 'asc' ? 'ASC' : 'DESC';
     const { rows } = await pool.query(
       `SELECT ${habitColumns}, c.name AS category_name, c.color AS category_color, c.icon AS category_icon,
-        s.schedule_type, s.weekdays
+        s.schedule_type, s.weekdays, s.effective_to,
+        CASE WHEN s.effective_to IS NULL THEN NULL ELSE s.effective_to - h.start_date + 1 END AS duration_days,
+        (s.effective_to IS NOT NULL AND s.effective_to < $${values.length + 1}) AS duration_ended
        FROM habits h
        LEFT JOIN categories c ON c.id = h.category_id
        LEFT JOIN LATERAL (
-         SELECT schedule_type, weekdays FROM habit_schedules
-         WHERE habit_id = h.id AND effective_from <= $${values.length + 1}
-           AND (effective_to IS NULL OR effective_to >= $${values.length + 1})
-         ORDER BY effective_from DESC LIMIT 1
+         SELECT schedule_type, weekdays, effective_to FROM habit_schedules
+         WHERE habit_id = h.id
+         ORDER BY effective_from DESC
+         LIMIT 1
        ) s ON true
        WHERE ${conditions.join(' AND ')}
        ORDER BY ${sort} ${direction}`,
@@ -79,10 +82,10 @@ export async function getHabit(req, res, next) {
   try {
     const { rows } = await pool.query(
       `SELECT ${habitColumns}, c.name AS category_name, c.color AS category_color, c.icon AS category_icon,
-        s.schedule_type, s.weekdays, s.effective_from
+        s.schedule_type, s.weekdays, s.effective_from, s.effective_to
        FROM habits h LEFT JOIN categories c ON c.id = h.category_id
        LEFT JOIN LATERAL (
-         SELECT schedule_type, weekdays, effective_from FROM habit_schedules
+         SELECT schedule_type, weekdays, effective_from, effective_to FROM habit_schedules
          WHERE habit_id = h.id ORDER BY effective_from DESC LIMIT 1
        ) s ON true WHERE h.id = $1 AND h.user_id = $2`,
       [req.params.id, req.userId],
@@ -104,6 +107,8 @@ export async function createHabit(req, res, next) {
     const settings = await getUserSettings(client, req.userId);
     const today = getTodayInTimezone(settings.timezone);
     const startDate = fields.start_date || today;
+    const durationDays = req.body.duration_days ?? null;
+    const effectiveTo = getHabitEndDate(startDate, durationDays);
     await client.query('BEGIN');
     transactionStarted = true;
     if (fields.category_id) {
@@ -116,12 +121,20 @@ export async function createHabit(req, res, next) {
       [req.userId, fields.category_id, fields.name, fields.description, fields.icon, fields.color, startDate, fields.target_minutes, fields.reminder_time, fields.status],
     );
     await client.query(
-      'INSERT INTO habit_schedules (habit_id, schedule_type, weekdays, effective_from) VALUES ($1, $2, $3, $4)',
-      [rows[0].id, schedule.schedule_type, schedule.weekdays, startDate],
+      'INSERT INTO habit_schedules (habit_id, schedule_type, weekdays, effective_from, effective_to) VALUES ($1, $2, $3, $4, $5)',
+      [rows[0].id, schedule.schedule_type, schedule.weekdays, startDate, effectiveTo],
     );
     await client.query('COMMIT');
     transactionStarted = false;
-    res.status(201).json({ habit: { ...rows[0], schedule_type: schedule.schedule_type, weekdays: schedule.weekdays } });
+    res.status(201).json({
+      habit: {
+        ...rows[0],
+        schedule_type: schedule.schedule_type,
+        weekdays: schedule.weekdays,
+        effective_to: effectiveTo,
+        duration_days: durationDays ?? null,
+      },
+    });
   } catch (error) {
     if (client && transactionStarted) await client.query('ROLLBACK');
     next(error);
@@ -161,7 +174,7 @@ export async function updateHabit(req, res, next) {
     if (req.body.schedule_type || req.body.weekdays) {
       const schedule = validateSchedule(req.body);
       const currentSchedule = await client.query(
-        'SELECT schedule_type, weekdays FROM habit_schedules WHERE habit_id = $1 AND effective_to IS NULL ORDER BY effective_from DESC LIMIT 1',
+        'SELECT schedule_type, weekdays FROM habit_schedules WHERE habit_id = $1 ORDER BY effective_from DESC LIMIT 1',
         [req.params.id],
       );
       const existing = currentSchedule.rows[0];

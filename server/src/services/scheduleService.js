@@ -20,12 +20,26 @@ export function validateSchedule(input) {
 
 export async function applySchedule(client, habitId, schedule, today) {
   const current = await client.query(
-    'SELECT id, effective_from FROM habit_schedules WHERE habit_id = $1 AND effective_to IS NULL ORDER BY effective_from DESC LIMIT 1',
+    'SELECT id, effective_from, effective_to FROM habit_schedules WHERE habit_id = $1 ORDER BY effective_from DESC LIMIT 1',
     [habitId],
   );
+  const existing = current.rows[0];
+  if (existing?.effective_to && existing.effective_to < today) {
+    throw Object.assign(new Error('This habit duration has ended, so its schedule cannot be changed.'), {
+      status: 409,
+      code: 'DURATION_ENDED',
+    });
+  }
+  if (existing?.effective_from > today) {
+    await client.query(
+      'UPDATE habit_schedules SET schedule_type = $1, weekdays = $2 WHERE id = $3',
+      [schedule.schedule_type, schedule.weekdays, existing.id],
+    );
+    return;
+  }
   if (current.rows[0]?.effective_from === today) {
     await client.query(
-      'UPDATE habit_schedules SET schedule_type = $1, weekdays = $2, effective_to = NULL WHERE id = $3',
+      'UPDATE habit_schedules SET schedule_type = $1, weekdays = $2 WHERE id = $3',
       [schedule.schedule_type, schedule.weekdays, current.rows[0].id],
     );
     return;
@@ -37,8 +51,8 @@ export async function applySchedule(client, habitId, schedule, today) {
     );
   }
   await client.query(
-    'INSERT INTO habit_schedules (habit_id, schedule_type, weekdays, effective_from) VALUES ($1, $2, $3, $4)',
-    [habitId, schedule.schedule_type, schedule.weekdays, today],
+    'INSERT INTO habit_schedules (habit_id, schedule_type, weekdays, effective_from, effective_to) VALUES ($1, $2, $3, $4, $5)',
+    [habitId, schedule.schedule_type, schedule.weekdays, today, current.rows[0]?.effective_to || null],
   );
 }
 
