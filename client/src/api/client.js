@@ -1,7 +1,8 @@
-const baseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').replace(/\/$/, '');
+const baseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').trim().replace(/\/+$/, '');
 
 export async function request(path, options = {}) {
-  const response = await fetch(`${baseUrl}${path}`, {
+  const apiPath = `/${path.replace(/^\/+/, '')}`;
+  const response = await fetch(`${baseUrl}${apiPath}`, {
     ...options,
     headers: {
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),

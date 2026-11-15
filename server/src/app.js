@@ -10,9 +10,19 @@ import resetRoutes from './routes/reset.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { demoAuth } from './middleware/auth.js';
 
+const configuredClientOrigin = process.env.CLIENT_ORIGIN?.trim().replace(/\/+$/, '');
+const corsOptions = {
+  origin: [
+    'https://habit-flow-roan-one.vercel.app',
+    'http://localhost:5173',
+    configuredClientOrigin,
+  ].filter(Boolean),
+  methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+};
+
 export function createApp(userId) {
   const app = express();
-  app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
+  app.use(cors(corsOptions));
   app.use(express.json({ limit: '1mb' }));
   app.use(demoAuth(userId));
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));

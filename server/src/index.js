@@ -15,6 +15,10 @@ try {
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
 } catch (error) {
-  console.error(error.message);
+  if (['ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'ETIMEDOUT'].includes(error.code)) {
+    console.error(`Unable to connect to PostgreSQL (${error.code}). Check the Neon endpoint and network access on port 5432.`);
+  } else {
+    console.error(error.message || error);
+  }
   process.exitCode = 1;
 }
