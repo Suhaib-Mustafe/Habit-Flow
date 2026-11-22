@@ -69,9 +69,9 @@ export default function Settings() {
         </section>
         <section className="card p-5 sm:p-6">
           <div className="mb-4 flex items-center gap-3"><span className="rounded-xl bg-amber-50 p-2.5 text-amber-600 dark:bg-amber-950/40"><Bell size={18} /></span><div><h2 className="text-sm font-semibold">Reminders</h2><p className="mt-1 text-xs text-muted">Choose which notification preferences to keep.</p></div></div>
-          <label className="flex items-center justify-between gap-4 border-b border-[#edf1ed] py-3 dark:border-[#29352e]"><span><span className="block text-sm font-medium">Habit notifications</span><span className="mt-1 block text-xs text-muted">Allow reminders for your habits.</span></span><input type="checkbox" className="h-4 w-4 accent-emerald-600" checked={form.notifications_enabled} onChange={(event) => setForm({ ...form, notifications_enabled: event.target.checked })} /></label>
+          <label className="flex items-center justify-between gap-4 border-b border-[#edf1ed] py-3 dark:border-[#29352e]"><span><span className="block text-sm font-medium">Habit notifications</span><span className="mt-1 block text-xs text-muted">Master switch for all individual habit reminders.</span></span><input type="checkbox" className="h-4 w-4 accent-emerald-600" checked={form.notifications_enabled} onChange={(event) => setForm({ ...form, notifications_enabled: event.target.checked })} /></label>
           <label className="flex items-center justify-between gap-4 py-3"><span><span className="block text-sm font-medium">Daily summary</span><span className="mt-1 block text-xs text-muted">A gentle recap of your day.</span></span><input type="checkbox" className="h-4 w-4 accent-emerald-600" checked={form.daily_summary_enabled} onChange={(event) => setForm({ ...form, daily_summary_enabled: event.target.checked })} /></label>
-          <p className="text-[11px] text-muted">These preferences are saved to your account. Email or push delivery is not configured.</p>
+          <p className="text-[11px] text-muted">These preferences are saved to your account. Daily summary delivery is not configured.</p>
         </section>
         <div className="flex justify-end"><button className="btn-primary min-w-[145px]" disabled={saving}>{saving ? 'Saving…' : 'Save preferences'}</button></div>
       </form>

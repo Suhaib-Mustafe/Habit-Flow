@@ -3,6 +3,7 @@ import { pool } from '../db/pool.js';
 export async function getScheduledRecords(userId, from, to, client = pool) {
   const { rows } = await client.query(
     `SELECT d.day_value::date AS date, h.id AS habit_id, h.name, h.icon, h.color, h.target_minutes,
+        h.reminder_time::text AS reminder_time, h.reminder_enabled,
         c.name AS category_name, c.color AS category_color, hc.id AS completion_id,
         hc.duration_minutes, hc.note
      FROM generate_series($2::date, $3::date, interval '1 day') AS d(day_value)

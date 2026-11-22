@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Check, CircleCheck, Plus, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Check, CircleCheck, Clock3, Plus, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useResource } from '../hooks/useResource.js';
@@ -96,6 +96,7 @@ export default function Dashboard() {
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                       {habit.category_name && <span>{habit.category_name}</span>}
                       {habit.target_minutes && <span>{habit.target_minutes} min</span>}
+                      {habit.reminder_enabled && habit.reminder_time && <span className="inline-flex items-center gap-1"><Clock3 size={12} />{habit.reminder_time.slice(0, 5)}</span>}
                     </p>
                   </div>
                   <button disabled={pendingId === habit.id} onClick={() => toggleCompletion(habit)} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${habit.completed ? 'border-emerald-500 bg-emerald-500 text-white hover:bg-emerald-600' : 'border-[#dfe7e0] text-transparent hover:border-emerald-500 hover:text-emerald-500 dark:border-[#344138]'}`} aria-label={habit.completed ? `Undo ${habit.name}` : `Complete ${habit.name}`}>

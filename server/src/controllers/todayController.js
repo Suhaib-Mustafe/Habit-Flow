@@ -16,6 +16,8 @@ export async function getToday(req, res, next) {
       icon: row.icon,
       color: row.color,
       target_minutes: row.target_minutes,
+      reminder_time: row.reminder_time,
+      reminder_enabled: row.reminder_enabled,
       category_name: row.category_name,
       category_color: row.category_color,
       completed: Boolean(row.completion_id),

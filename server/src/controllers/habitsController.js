@@ -5,7 +5,7 @@ import { getHabitEndDate } from '../services/habitDurationService.js';
 import { getUserSettings } from '../services/settingsService.js';
 import { createError } from '../middleware/errors.js';
 
-const habitColumns = 'h.id, h.name, h.description, h.icon, h.color, h.start_date, h.target_minutes, h.reminder_time, h.status, h.category_id, h.created_at, h.updated_at';
+const habitColumns = 'h.id, h.name, h.description, h.icon, h.color, h.start_date, h.target_minutes, h.reminder_time, h.reminder_enabled, h.status, h.category_id, h.created_at, h.updated_at';
 const sortColumns = { name: 'h.name', created: 'h.created_at', start_date: 'h.start_date', status: 'h.status' };
 
 function validateHabit(body) {
@@ -16,12 +16,19 @@ function validateHabit(body) {
   if (body.target_minutes != null && (!Number.isInteger(body.target_minutes) || body.target_minutes < 1)) {
     throw createError('target_minutes must be a positive integer');
   }
-  if (body.reminder_time && !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(body.reminder_time)) {
+  if (body.reminder_time != null && body.reminder_time !== ''
+    && (typeof body.reminder_time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(body.reminder_time))) {
     throw createError('reminder_time must be a valid time');
+  }
+  if (body.reminder_enabled != null && typeof body.reminder_enabled !== 'boolean') {
+    throw createError('reminder_enabled must be a boolean');
   }
   if (body.status && !['active', 'paused', 'archived'].includes(body.status)) {
     throw createError('status must be active, paused, or archived');
   }
+  const reminderTime = body.reminder_time || null;
+  const reminderEnabled = body.reminder_enabled ?? Boolean(reminderTime);
+  if (reminderEnabled && !reminderTime) throw createError('A reminder time is required when reminders are enabled');
   return {
     name: body.name.trim(),
     description: body.description || null,
@@ -30,7 +37,8 @@ function validateHabit(body) {
     color: body.color || '#10b981',
     start_date: body.start_date,
     target_minutes: body.target_minutes || null,
-    reminder_time: body.reminder_time || null,
+    reminder_time: reminderTime,
+    reminder_enabled: reminderEnabled,
     status: body.status || 'active',
   };
 }
@@ -116,9 +124,10 @@ export async function createHabit(req, res, next) {
       if (!category.rows[0]) throw createError('Category not found', 404, 'NOT_FOUND');
     }
     const { rows } = await client.query(
-      `INSERT INTO habits (user_id, category_id, name, description, icon, color, start_date, target_minutes, reminder_time, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
-      [req.userId, fields.category_id, fields.name, fields.description, fields.icon, fields.color, startDate, fields.target_minutes, fields.reminder_time, fields.status],
+      `INSERT INTO habits (user_id, category_id, name, description, icon, color, start_date, target_minutes, reminder_time, reminder_enabled, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+      [req.userId, fields.category_id, fields.name, fields.description, fields.icon, fields.color, startDate, fields.target_minutes,
+        fields.reminder_time, fields.reminder_enabled, fields.status],
     );
     await client.query(
       'INSERT INTO habit_schedules (habit_id, schedule_type, weekdays, effective_from, effective_to) VALUES ($1, $2, $3, $4, $5)',
@@ -165,10 +174,11 @@ export async function updateHabit(req, res, next) {
     }
     const { rows } = await client.query(
       `UPDATE habits SET category_id = $1, name = $2, description = $3, icon = $4, color = $5,
-       start_date = $6, target_minutes = $7, reminder_time = $8, status = $9, updated_at = NOW()
-       WHERE id = $10 AND user_id = $11 RETURNING *`,
+       start_date = $6, target_minutes = $7, reminder_time = $8, reminder_enabled = $9,
+       status = $10, updated_at = NOW()
+       WHERE id = $11 AND user_id = $12 RETURNING *`,
       [fields.category_id, fields.name, fields.description, fields.icon, fields.color, fields.start_date || current.rows[0].start_date,
-        fields.target_minutes, fields.reminder_time, fields.status, req.params.id, req.userId],
+        fields.target_minutes, fields.reminder_time, fields.reminder_enabled, fields.status, req.params.id, req.userId],
     );
     let responseSchedule;
     if (req.body.schedule_type || req.body.weekdays) {

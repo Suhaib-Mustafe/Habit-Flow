@@ -44,5 +44,10 @@ export const api = {
     get: () => request('/settings'),
     update: (body) => request('/settings', { method: 'PUT', body }),
   },
+  reminders: {
+    vapidPublicKey: () => request('/reminders/vapid-public-key'),
+    saveSubscription: (body) => request('/reminders/subscriptions', { method: 'POST', body }),
+    removeSubscription: (body) => request('/reminders/subscriptions', { method: 'DELETE', body }),
+  },
   reset: () => request('/data/reset', { method: 'DELETE', body: { confirm: true } }),
 };

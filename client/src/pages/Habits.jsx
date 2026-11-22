@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Archive, CalendarDays, CirclePause, Edit3, ListFilter, MoreHorizontal, Plus, Search, Trash2 } from 'lucide-react';
+import { Archive, CalendarDays, CirclePause, Clock3, Edit3, ListFilter, MoreHorizontal, Plus, Search, Trash2 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useResource } from '../hooks/useResource.js';
 import { useApp } from '../context/AppContext.jsx';
@@ -65,7 +65,7 @@ export default function Habits() {
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: `${habit.color}18`, color: habit.color }}><HabitIcon name={habit.icon} /></span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{habit.name}</p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">{habit.category_name && <span>{habit.category_name}</span>}<span>{habit.schedule_type === 'daily' ? 'Every day' : `${habit.weekdays?.length || 0} days a week`}</span><span>{habit.duration_days ? `${habit.duration_days} ${habit.duration_days === 1 ? 'day' : 'days'}` : 'Forever'}</span>{habit.target_minutes && <span>{habit.target_minutes} min</span>}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">{habit.category_name && <span>{habit.category_name}</span>}<span>{habit.schedule_type === 'daily' ? 'Every day' : `${habit.weekdays?.length || 0} days a week`}</span><span>{habit.duration_days ? `${habit.duration_days} ${habit.duration_days === 1 ? 'day' : 'days'}` : 'Forever'}</span>{habit.target_minutes && <span>{habit.target_minutes} min</span>}{habit.reminder_enabled && habit.reminder_time && <span className="inline-flex items-center gap-1"><Clock3 size={12} />{habit.reminder_time.slice(0, 5)}</span>}</p>
               </div>
               <span className={`hidden rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize sm:inline-flex ${!habit.duration_ended && habit.status === 'active' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-[#f1f3f1] text-muted dark:bg-[#263129]'}`}>{habit.duration_ended ? 'Ended' : habit.status}</span>
               <button className="rounded-lg p-2 text-muted hover:bg-[#f3f6f3] dark:hover:bg-[#25332a]" onClick={() => setMenu(menu === habit.id ? '' : habit.id)} aria-label="Habit actions"><MoreHorizontal size={18} /></button>
