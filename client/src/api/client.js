@@ -33,7 +33,10 @@ export const api = {
   },
   today: (date) => request(`/today${date ? `?date=${date}` : ''}`),
   calendar: (from, to) => request(`/calendar?${new URLSearchParams({ from, to })}`),
-  stats: (from, to) => request(`/stats?${new URLSearchParams({ from, to })}`),
+  stats: (from, to, allTime = false) => request(`/stats?${new URLSearchParams({
+    ...(allTime ? { all: 'true' } : { from }),
+    to,
+  })}`),
   categories: {
     list: () => request('/categories'),
     create: (body) => request('/categories', { method: 'POST', body }),
