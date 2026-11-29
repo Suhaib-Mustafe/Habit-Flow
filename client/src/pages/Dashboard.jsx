@@ -99,7 +99,7 @@ export default function Dashboard() {
                       {habit.reminder_enabled && habit.reminder_time && <span className="inline-flex items-center gap-1"><Clock3 size={12} />{habit.reminder_time.slice(0, 5)}</span>}
                     </p>
                   </div>
-                  <button disabled={pendingId === habit.id} onClick={() => toggleCompletion(habit)} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${habit.completed ? 'border-emerald-500 bg-emerald-500 text-white hover:bg-emerald-600' : 'border-[#dfe7e0] text-transparent hover:border-emerald-500 hover:text-emerald-500 dark:border-[#344138]'}`} aria-label={habit.completed ? `Undo ${habit.name}` : `Complete ${habit.name}`}>
+                  <button disabled={pendingId === habit.id} onClick={() => toggleCompletion(habit)} className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition ${habit.completed ? 'border-emerald-500 bg-emerald-500 text-white hover:bg-emerald-600' : 'border-[#dfe7e0] text-transparent hover:border-emerald-500 hover:text-emerald-500 dark:border-[#344138]'}`} aria-label={habit.completed ? `Undo ${habit.name}` : `Complete ${habit.name}`}>
                     {habit.completed ? <Check size={17} /> : <CircleCheck size={19} />}
                   </button>
                 </article>

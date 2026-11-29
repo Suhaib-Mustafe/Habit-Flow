@@ -53,8 +53,8 @@ export default function Calendar() {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-semibold">{monthLabel}</h2>
             <div className="flex rounded-xl bg-[#f3f6f3] p-1 dark:bg-[#202c24]">
-              <button onClick={() => setMode('month')} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${mode === 'month' ? 'bg-white shadow-sm dark:bg-[#344138]' : 'text-muted'}`}><LayoutGrid className="mr-1 inline" size={13} /> Month</button>
-              <button onClick={() => setMode('week')} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${mode === 'week' ? 'bg-white shadow-sm dark:bg-[#344138]' : 'text-muted'}`}><List className="mr-1 inline" size={13} /> Week</button>
+              <button onClick={() => setMode('month')} className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-medium ${mode === 'month' ? 'bg-white shadow-sm dark:bg-[#344138]' : 'text-muted'}`}><LayoutGrid className="mr-1 inline" size={13} /> Month</button>
+              <button onClick={() => setMode('week')} className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-medium ${mode === 'week' ? 'bg-white shadow-sm dark:bg-[#344138]' : 'text-muted'}`}><List className="mr-1 inline" size={13} /> Week</button>
             </div>
           </div>
           {resource.loading ? <LoadingState rows={5} /> : resource.error ? <ErrorState message={resource.error} onRetry={resource.retry} /> : (

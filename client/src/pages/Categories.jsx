@@ -47,8 +47,8 @@ export default function Categories() {
             <span className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ color: category.color, backgroundColor: `${category.color}18` }}><HabitIcon name={category.icon} size={19} /></span>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{category.name}</p><p className="mt-1 text-xs text-muted">{category.is_default ? 'Default category' : 'Custom category'}</p></div>
             {!category.is_default && <div className="flex gap-1 opacity-70 transition group-hover:opacity-100">
-              <button className="rounded-lg p-2 text-muted hover:bg-[#f1f5f1] dark:hover:bg-[#25332a]" onClick={() => setForm({ ...category })} aria-label={`Edit ${category.name}`}><MoreHorizontal size={17} /></button>
-              <button className="rounded-lg p-2 text-muted hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50" onClick={() => remove(category)} aria-label={`Delete ${category.name}`}><Trash2 size={16} /></button>
+              <button className="min-h-11 min-w-11 rounded-lg p-2 text-muted hover:bg-[#f1f5f1] dark:hover:bg-[#25332a]" onClick={() => setForm({ ...category })} aria-label={`Edit ${category.name}`}><MoreHorizontal size={17} /></button>
+              <button className="min-h-11 min-w-11 rounded-lg p-2 text-muted hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50" onClick={() => remove(category)} aria-label={`Delete ${category.name}`}><Trash2 size={16} /></button>
             </div>}
           </article>)}
         </div>
@@ -57,7 +57,7 @@ export default function Categories() {
         <form className="w-full max-w-[420px] rounded-2xl bg-white p-6 shadow-pop dark:bg-[#19231d]" onSubmit={save}>
           <h2 className="text-lg font-semibold">{form.id ? 'Edit category' : 'New category'}</h2>
           <label className="mt-5 block"><span className="label">Name</span><input className="field" autoFocus required maxLength="60" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="e.g. Creative time" /></label>
-          <div className="mt-4"><span className="label">Color</span><div className="flex gap-2">{colors.map((color) => <button key={color} type="button" onClick={() => setForm({ ...form, color })} className={`h-7 w-7 rounded-full ${form.color === color ? 'ring-2 ring-ink ring-offset-2 dark:ring-white dark:ring-offset-[#19231d]' : ''}`} style={{ backgroundColor: color }} aria-label={`Choose ${color}`} />)}</div></div>
+          <div className="mt-4"><span className="label">Color</span><div className="flex flex-wrap gap-2">{colors.map((color) => <button key={color} type="button" onClick={() => setForm({ ...form, color })} className={`h-11 w-11 shrink-0 rounded-full ${form.color === color ? 'ring-2 ring-ink ring-offset-2 dark:ring-white dark:ring-offset-[#19231d]' : ''}`} style={{ backgroundColor: color }} aria-label={`Choose ${color}`} />)}</div></div>
           <label className="mt-4 block"><span className="label">Icon</span><select className="field" value={form.icon} onChange={(event) => setForm({ ...form, icon: event.target.value })}><option value="circle">Circle</option><option value="book-open">Reading</option><option value="code">Code</option><option value="dumbbell">Fitness</option><option value="heart-pulse">Health</option><option value="sparkles">Sparkles</option></select></label>
           <div className="mt-6 flex justify-end gap-2"><button type="button" className="btn-secondary" onClick={() => setForm(null)}>Cancel</button><button className="btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save category'}</button></div>
         </form>

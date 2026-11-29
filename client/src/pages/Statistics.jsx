@@ -198,7 +198,7 @@ export default function Statistics() {
             <div className="mb-4"><h2 className="text-sm font-semibold">Habit analysis</h2><p className="mt-1 text-xs text-muted">Select a habit to see its schedule history and personal streaks.</p></div>
             {stats.habits.length ? <div className="space-y-2">
               {stats.habits.map((habit) => <div key={habit.id} className="rounded-xl border border-[#edf1ed] p-3 dark:border-[#29352e]">
-                <button type="button" className="flex w-full items-center gap-2.5 text-left" aria-expanded={selectedHabit === habit.id} onClick={() => setSelectedHabit(selectedHabit === habit.id ? null : habit.id)}>
+                <button type="button" className="flex min-h-11 w-full items-center gap-2.5 text-left" aria-expanded={selectedHabit === habit.id} onClick={() => setSelectedHabit(selectedHabit === habit.id ? null : habit.id)}>
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${habit.color}18`, color: habit.color }}><HabitIcon name={habit.icon} size={15} /></span>
                   <span className="min-w-0 flex-1 truncate text-xs font-medium">{habit.name}</span>
                   <span className="text-xs font-semibold">{habit.scheduled ? `${habit.rate}%` : '—'}</span>
