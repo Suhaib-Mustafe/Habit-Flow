@@ -300,6 +300,8 @@ Environment variables:
 ```env
 DATABASE_URL=your_neon_database_connection_string
 CLIENT_ORIGIN=https://habit-flow-roan-one.vercel.app
+GEMINI_API_KEY=your_google_ai_studio_api_key
+GEMINI_MODEL=gemini-3.8-flash
 ```
 
 Render automatically provides the `PORT` environment variable.
@@ -319,6 +321,16 @@ VITE_API_URL=https://habit-flow-notl.onrender.com/api
 ```
 
 > Redeploy the frontend after updating environment variables because Vite embeds them during the build process.
+
+### AI Habit Coach
+
+The AI Coach is available at `/coach`. The Express API provides `POST /api/ai/chat`, `POST /api/ai/analyze`, and `POST /api/ai/weekly-report`. The backend loads the signed-in (currently demo) user's scheduled habit totals from PostgreSQL; the browser never receives the Gemini key. Requests are limited to 10 per minute per user/IP in each backend process.
+
+Set `GEMINI_API_KEY` in `server/.env` for local work and in Render's backend environment settings for deployment. Generate a key in Google AI Studio. `GEMINI_MODEL` defaults to `gemini-3.8-flash`, which Google lists as a stable model with free-tier input/output pricing; model availability and quotas can change. Do not put either variable in Vercel or a `VITE_` variable. Chat history only exists in the open page and is not stored; no database migration is needed. Habit names and completion counts for the last 30 days (7 days for the weekly report) are sent to Gemini; completion notes are not sent. Google's free tier may use submitted content to improve its products, so avoid sending sensitive details. See [Gemini model details](https://aistudio.google.com/docs/models/gemini-3.8-flash) and [API pricing](https://aistudio.google.com/docs/pricing).
+
+Run the backend tests with `npm test --prefix server` and build the frontend with `npm run build --prefix client`. To try the coach locally, configure both `DATABASE_URL` and `GEMINI_API_KEY`, then run `npm run dev`. For production, add the key to Render and deploy the backend, then deploy the frontend to Vercel as usual; no new frontend environment variable is required.
+
+The existing server middleware currently assigns every request to the configured demo user (`demo@habitflow.app`) and is not a multi-account authentication system. Coach queries are explicitly scoped by `req.userId`, but production per-user privacy requires replacing that existing demo middleware with real authentication before enabling multiple users.
 
 ---
 

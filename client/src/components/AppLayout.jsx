@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { BarChart3, CalendarDays, ChevronDown, FolderKanban, LayoutDashboard, ListChecks, Menu, Moon, Settings as SettingsIcon, Sun, X } from 'lucide-react';
+import { BarChart3, CalendarDays, ChevronDown, FolderKanban, LayoutDashboard, ListChecks, Menu, Moon, Settings as SettingsIcon, Sparkles, Sun, X } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 
 const navigation = [
@@ -8,6 +8,7 @@ const navigation = [
   { to: '/habits', label: 'All Habits', icon: ListChecks },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/statistics', label: 'Statistics', icon: BarChart3 },
+  { to: '/coach', label: 'AI Coach', icon: Sparkles },
   { to: '/categories', label: 'Categories', icon: FolderKanban },
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ];

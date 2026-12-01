@@ -8,6 +8,7 @@ import statsRoutes from './routes/stats.js';
 import settingsRoutes from './routes/settings.js';
 import resetRoutes from './routes/reset.js';
 import remindersRoutes from './routes/reminders.js';
+import aiRoutes from './routes/ai.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { demoAuth } from './middleware/auth.js';
 
@@ -34,6 +35,7 @@ export function createApp(userId) {
   app.use('/api/stats', statsRoutes);
   app.use('/api/settings', settingsRoutes);
   app.use('/api/reminders', remindersRoutes);
+  app.use('/api/ai', aiRoutes);
   app.use('/api', resetRoutes);
   app.use(notFound);
   app.use(errorHandler);

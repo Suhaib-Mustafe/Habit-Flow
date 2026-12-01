@@ -52,5 +52,10 @@ export const api = {
     saveSubscription: (body) => request('/reminders/subscriptions', { method: 'POST', body }),
     removeSubscription: (body) => request('/reminders/subscriptions', { method: 'DELETE', body }),
   },
+  ai: {
+    chat: (messages) => request('/ai/chat', { method: 'POST', body: { messages } }),
+    analyze: () => request('/ai/analyze', { method: 'POST', body: {} }),
+    weeklyReport: () => request('/ai/weekly-report', { method: 'POST', body: {} }),
+  },
   reset: () => request('/data/reset', { method: 'DELETE', body: { confirm: true } }),
 };

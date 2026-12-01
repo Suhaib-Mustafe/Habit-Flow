@@ -10,6 +10,7 @@ const Categories = lazy(() => import('./pages/Categories.jsx'));
 const Calendar = lazy(() => import('./pages/Calendar.jsx'));
 const Statistics = lazy(() => import('./pages/Statistics.jsx'));
 const Settings = lazy(() => import('./pages/Settings.jsx'));
+const Coach = lazy(() => import('./pages/Coach.jsx'));
 
 function RoutedApp() {
   return <Suspense fallback={<div className="p-8"><LoadingState rows={3} /></div>}><Routes><Route element={<AppLayout />}>
@@ -18,6 +19,7 @@ function RoutedApp() {
       <Route path="/categories" element={<Categories />} />
       <Route path="/calendar" element={<Calendar />} />
       <Route path="/statistics" element={<Statistics />} />
+      <Route path="/coach" element={<Coach />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Route></Routes></Suspense>;
