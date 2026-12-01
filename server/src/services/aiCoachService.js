@@ -83,7 +83,16 @@ export async function generateCoachReply({ messages, context, mode = 'chat', fet
       if (response.status === 429) {
         throw createError('The Gemini usage limit has been reached. Please try again later.', 429, 'AI_RATE_LIMITED');
       }
-      throw createError('Gemini could not complete the request. Please try again later.', 502, 'AI_PROVIDER_ERROR');
+      if (response.status === 400) {
+        throw createError('Gemini rejected the request. Check the configured model and API key access.', 502, 'AI_REQUEST_REJECTED');
+      }
+      if (response.status === 404) {
+        throw createError('The configured Gemini model was not found or is unavailable for this API key.', 502, 'AI_MODEL_UNAVAILABLE');
+      }
+      if (response.status >= 500) {
+        throw createError('Gemini is temporarily unavailable. Please try again later.', 503, 'AI_UNAVAILABLE');
+      }
+      throw createError(`Gemini returned an unexpected HTTP ${response.status} response. Check model and API access.`, 502, 'AI_PROVIDER_ERROR');
     }
 
     const payload = await response.json();

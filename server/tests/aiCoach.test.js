@@ -93,6 +93,14 @@ test('Gemini configuration, invalid-key, and quota failures are explicit', async
       ...args,
       fetchImpl: async () => ({ ok: false, status: 429 }),
     }), { code: 'AI_RATE_LIMITED', status: 429 });
+    await assert.rejects(generateCoachReply({
+      ...args,
+      fetchImpl: async () => ({ ok: false, status: 400 }),
+    }), { code: 'AI_REQUEST_REJECTED', status: 502 });
+    await assert.rejects(generateCoachReply({
+      ...args,
+      fetchImpl: async () => ({ ok: false, status: 404 }),
+    }), { code: 'AI_MODEL_UNAVAILABLE', status: 502 });
   } finally {
     if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
     else process.env.GEMINI_API_KEY = previousKey;
