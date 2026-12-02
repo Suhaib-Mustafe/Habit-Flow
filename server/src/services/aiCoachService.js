@@ -2,6 +2,7 @@ import { createError } from '../middleware/errors.js';
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const GEMINI_TIMEOUT_MS = 60000;
 
 export function summarizeHabitRecords(records, from, to, today) {
   const habits = new Map();
@@ -60,7 +61,7 @@ export async function generateCoachReply({ messages, context, mode = 'chat', fet
   if (!apiKey) throw createError('AI coaching is not configured. Add GEMINI_API_KEY to the backend environment.', 503, 'AI_NOT_CONFIGURED');
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+  const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
   try {
     const response = await fetchImpl(`${GEMINI_API_URL}?key=${encodeURIComponent(apiKey)}`, {
       method: 'POST',

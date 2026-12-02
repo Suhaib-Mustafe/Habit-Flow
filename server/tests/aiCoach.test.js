@@ -106,3 +106,26 @@ test('Gemini configuration, invalid-key, and quota failures are explicit', async
     else process.env.GEMINI_API_KEY = previousKey;
   }
 });
+
+test('Gemini timeouts return an explicit retryable error', async () => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = 'test-key-not-a-real-secret';
+  try {
+    await assert.rejects(generateCoachReply({
+      messages: [{ role: 'user', text: 'Help' }],
+      context: {},
+      fetchImpl: async () => {
+        const error = new Error('Request aborted');
+        error.name = 'AbortError';
+        throw error;
+      },
+    }), {
+      code: 'AI_TIMEOUT',
+      status: 504,
+      message: 'Gemini took too long to respond. Please try again.',
+    });
+  } finally {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+  }
+});
